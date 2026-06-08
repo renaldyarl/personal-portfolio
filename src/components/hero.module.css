@@ -1,0 +1,1320 @@
+/* ============================================================
+   HERO P5R — di-port dari prototype final Portfolio.html
+   (komposisi menu ala Persona 5: split merah/hitam sobek,
+   ransom-note menu vertikal, tekstur B&W, speech bubble,
+   chrome crosshair/REC/barcode, scanline).
+
+   Token & font global ada di globals.css + layout.tsx.
+   Reveal pakai CSS animation (fill `both`): base = state akhir
+   yang terlihat, jadi tanpa JS / reduced-motion konten tetap
+   tampil penuh (SEO & a11y aman), bukan blank. Panel tweak
+   khas design-tool sengaja tidak diport (bukan bagian produk).
+   ============================================================ */
+
+/* cut-out lettering: white fill, hard black outline (ransom-note look) */
+.cut {
+  color: var(--white);
+  text-shadow:
+    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000,
+    -2px 0 0 #000, 2px 0 0 #000, 0 -2px 0 #000, 0 2px 0 #000,
+    5px 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================
+   HERO SHELL  (red base + black diagonal panel)
+   ============================================================ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* faint red-on-red background texture (storefront/streets vibe) */
+.bgRed {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--accent);
+}
+.bgRed::before {
+  /* perspective floor streaks */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 54px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 80px);
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(105deg, #000 0 42%, transparent 60%);
+  mask-image: linear-gradient(105deg, #000 0 42%, transparent 60%);
+}
+.bgRed::after {
+  /* faint giant outline word */
+  content: "DEV";
+  position: absolute;
+  left: -3%;
+  top: 6%;
+  font-family: var(--font-title);
+  font-size: 34vh;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.1);
+  transform: rotate(-90deg);
+  transform-origin: left top;
+  white-space: nowrap;
+}
+
+/* the black-and-white panel on the right, torn diagonal edge */
+.panelBw {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  z-index: 1;
+  background: var(--black);
+  clip-path: polygon(
+    30% 0, 100% 0, 100% 100%, 14% 100%, 22% 90%, 11% 80%, 23% 68%,
+    12% 56%, 24% 44%, 13% 32%, 25% 20%, 15% 10%, 30% 0
+  );
+  filter: drop-shadow(-2px 0 0 var(--white)) drop-shadow(-7px 1px 0 var(--accent));
+}
+
+/* red wedge slicing into the panel (the iconic red diagonal) */
+.redWedge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 60%;
+  pointer-events: none;
+}
+.redWedge::before {
+  content: "";
+  position: absolute;
+  left: 34%;
+  top: -5%;
+  width: 36%;
+  height: 112%;
+  background: var(--accent);
+  clip-path: polygon(58% 0, 78% 0, 30% 100%, 8% 100%);
+  filter: drop-shadow(3px 0 0 rgba(0, 0, 0, 0.5));
+}
+
+/* ---- decorative B&W textures inside the panel ---- */
+.tex {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.texZig {
+  /* zig-zag star burst top-right */
+  top: -12%;
+  right: -6%;
+  width: 46%;
+  height: 78%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%, #fff 0deg 9deg, #0c0c0c 9deg 18deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 39%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 39%);
+  opacity: 0.9;
+  transform: rotate(8deg);
+}
+.texStripes {
+  /* diagonal speed stripes far right */
+  top: 0;
+  right: 0;
+  width: 24%;
+  height: 100%;
+  background: repeating-linear-gradient(115deg, #fff 0 8px, #0c0c0c 8px 22px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  opacity: 0.85;
+}
+.texHalf {
+  /* halftone dots */
+  bottom: 6%;
+  right: 8%;
+  width: 34%;
+  height: 46%;
+  background-image: radial-gradient(circle, #fff 2px, transparent 2.6px);
+  background-size: 13px 13px;
+  -webkit-mask-image: radial-gradient(ellipse at 60% 50%, #000 30%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 60% 50%, #000 30%, transparent 70%);
+  opacity: 0.5;
+}
+.bgGrain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* big stylized number on the panel */
+.bignum {
+  position: absolute;
+  z-index: 2;
+  right: 3%;
+  top: 11%;
+  font-family: var(--font-title);
+  font-size: clamp(64px, 11vw, 150px);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 3px var(--white);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.bignum b {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  z-index: -1;
+}
+
+/* ============================================================
+   FOREGROUND LAYOUT
+   ============================================================ */
+.stage {
+  position: relative;
+  z-index: 6;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(20px, 5vw, 64px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-title);
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: var(--white);
+  text-decoration: none;
+  line-height: 1;
+}
+.mono {
+  background: var(--white);
+  color: var(--accent);
+  padding: 5px 9px 3px;
+  transform: skewX(var(--nskew));
+  border: 2px solid #000;
+}
+.mono span {
+  display: inline-block;
+  transform: skewX(var(--skew));
+}
+.menutag {
+  /* "MENU: MAIN / SELECT A SECTION" homage tag */
+  background: var(--black);
+  color: var(--white);
+  border: 2px solid var(--white);
+  padding: 7px 14px 6px;
+  transform: skewX(var(--nskew));
+  text-align: left;
+  line-height: 1;
+}
+.menutag span {
+  display: block;
+  transform: skewX(var(--skew));
+}
+.menutag .t1 {
+  font-family: var(--font-title);
+  font-size: 16px;
+  line-height: 1.05;
+  letter-spacing: 1px;
+}
+.menutag .t2 {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 9px;
+  line-height: 1.1;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+/* body grid: left identity+menu, right character */
+.bodyGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 0.92fr;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  padding: 0 clamp(20px, 5vw, 64px) clamp(56px, 8vh, 80px);
+}
+
+/* identity block */
+.eyebrow {
+  display: inline-block;
+  background: var(--black);
+  border: 2px solid var(--white);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 6px 14px;
+  margin-bottom: 16px;
+  transform: skewX(var(--nskew));
+}
+.eyebrow span {
+  display: inline-block;
+  transform: skewX(var(--skew));
+}
+.eyebrow b {
+  color: var(--accent);
+}
+
+.name {
+  font-family: var(--font-title);
+  font-size: clamp(46px, 7.6vw, 112px);
+  line-height: 0.82;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+.w1 {
+  display: block;
+  color: var(--white);
+  text-shadow: 5px 5px 0 #000, 9px 9px 0 var(--accent);
+}
+.w2 {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--white);
+  position: relative;
+  margin-left: 0.1em;
+}
+.w2::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: -1;
+  color: #000;
+  -webkit-text-stroke: 0;
+}
+
+.rolebar {
+  display: inline-block;
+  background: var(--accent);
+  color: #000;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(13px, 1.5vw, 19px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 7px 18px;
+  margin: 16px 0 6px;
+  transform: skewX(var(--nskew));
+  box-shadow: 5px 5px 0 #000;
+}
+.rolebar span {
+  display: inline-block;
+  transform: skewX(var(--skew));
+}
+
+/* ---- VERTICAL RANSOM MENU (the showpiece) ---- */
+.menu {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+.menuItem {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-title);
+  font-size: clamp(26px, 3.4vw, 46px);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  padding: 4px 6px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: left center;
+}
+.menuItem .idx {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+/* per-item jitter rotation */
+.menuItem:nth-child(1) {
+  transform: rotate(-3deg);
+}
+.menuItem:nth-child(2) {
+  transform: rotate(1.5deg);
+}
+.menuItem:nth-child(3) {
+  transform: rotate(-2deg) translateX(8px);
+}
+.menuItem:nth-child(4) {
+  transform: rotate(2.5deg);
+}
+.menuItem:nth-child(5) {
+  transform: rotate(-1.5deg) translateX(4px);
+}
+.menuItem:nth-child(6) {
+  transform: rotate(2deg) translateX(10px);
+}
+
+.menuItem:hover {
+  transform: rotate(0deg) translateX(14px) scale(1.04);
+}
+.menuItem:hover .lbl {
+  color: var(--cream);
+}
+
+/* active item: cream highlight tag with glitch (like selected "SKILL") */
+.menuItem.active {
+  transform: rotate(-1deg) translateX(2px);
+}
+.menuItem.active::before {
+  /* red pointer chevron */
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 15px solid var(--accent);
+  transform: translateY(-50%);
+  filter: drop-shadow(2px 2px 0 #000);
+}
+.menuItem.active .lbl {
+  color: #1a1a1a;
+  background: var(--cream);
+  padding: 2px 12px 0;
+  box-shadow: 5px 5px 0 #000;
+  position: relative;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.menuItem.active .lbl::before {
+  /* cyan glitch slip */
+  content: attr(data-t);
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  right: 0;
+  color: #0fbcd0;
+  clip-path: inset(0 0 64% 0);
+  opacity: 0.7;
+  -webkit-text-stroke: 0;
+  z-index: -1;
+}
+.menuItem.active .lbl::after {
+  /* red glitch slip */
+  content: attr(data-t);
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  right: 0;
+  color: var(--accent);
+  clip-path: inset(62% 0 0 0);
+  opacity: 0.7;
+  -webkit-text-stroke: 0;
+  z-index: -1;
+}
+.menuItem.active .idx {
+  color: #000;
+}
+
+/* contact line under menu */
+.undermenu {
+  margin-top: 22px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.undermenu .loc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--white);
+}
+.undermenu .dot {
+  width: 9px;
+  height: 9px;
+  background: #000;
+  transform: rotate(45deg);
+}
+.undermenu a {
+  color: var(--white);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.undermenu a:hover {
+  border-color: #000;
+}
+
+/* ============================================================
+   RIGHT — character (photo cutout) + speech bubbles
+   ============================================================ */
+.character {
+  position: relative;
+  height: 100%;
+  min-height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: clamp(0px, 3vw, 40px);
+}
+.photoWrap {
+  position: relative;
+  width: min(82%, 300px);
+  aspect-ratio: 3/4;
+  z-index: 4;
+  filter: drop-shadow(6px 7px 0 #000);
+}
+.photoWrap::after {
+  /* red comic corner accent */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  border-style: solid;
+  border-width: 32px 32px 0 0;
+  border-color: var(--accent) transparent transparent transparent;
+}
+.photoBurst {
+  position: absolute;
+  inset: -8% -10%;
+  z-index: 0;
+  background: var(--accent);
+  clip-path: polygon(
+    50% 0, 62% 22%, 88% 14%, 80% 40%, 100% 50%, 80% 60%, 88% 86%,
+    62% 78%, 50% 100%, 38% 78%, 12% 86%, 20% 60%, 0 50%, 20% 40%, 12% 14%, 38% 22%
+  );
+}
+/* Pengganti <image-slot>: frame foto kosong, siap diisi next/image. */
+.imageSlot {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--white);
+  background: #9d9890;
+  color: #1a1a1a;
+  filter: grayscale(1) contrast(1.08);
+  overflow: hidden;
+}
+.imageSlot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.imageSlotCap {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 12px;
+}
+/* halftone hint behind empty slot so it reads as a deliberate portrait card */
+.photoWrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.28) 2px, transparent 2.4px);
+  background-size: 11px 11px;
+}
+.tagCorner {
+  /* "MENU: MAIN" style tag near photo */
+  position: absolute;
+  z-index: 8;
+  background: var(--black);
+  color: var(--white);
+  border: 2px solid var(--white);
+  padding: 8px 12px 7px;
+  line-height: 1;
+  top: 4%;
+  right: 7%;
+  transform: rotate(3deg);
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.tagCorner .t1 {
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1.05;
+  letter-spacing: 1px;
+}
+.tagCorner .t2 {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 9px;
+  line-height: 1.1;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* speech bubbles */
+.bubble {
+  position: absolute;
+  z-index: 6;
+  background: var(--white);
+  color: #000;
+  font-family: var(--font-title);
+  text-transform: uppercase;
+  line-height: 0.95;
+  padding: 11px 16px;
+  border: 2px solid #000;
+  white-space: nowrap;
+  filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.35));
+}
+.bubble::after {
+  /* little tail */
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--white);
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+}
+.bLook {
+  top: 9%;
+  left: -2%;
+  transform: rotate(-5deg);
+  font-size: clamp(16px, 1.9vw, 26px);
+}
+.bLook::after {
+  left: 24px;
+  bottom: -9px;
+  transform: rotate(45deg);
+}
+.bLove {
+  top: 24%;
+  left: 6%;
+  transform: rotate(3deg);
+  font-size: clamp(14px, 1.6vw, 21px);
+  background: #000;
+  color: var(--white);
+}
+.bLove::after {
+  background: #000;
+  right: 30px;
+  bottom: -9px;
+  transform: rotate(45deg);
+}
+.bLove .hl {
+  color: var(--accent);
+}
+.bOpen {
+  bottom: 13%;
+  left: -7%;
+  transform: rotate(-3deg);
+  font-size: clamp(15px, 1.7vw, 23px);
+  background: var(--accent);
+  color: #000;
+  border-color: #000;
+}
+.bOpen::after {
+  background: var(--accent);
+  left: 30px;
+  bottom: -9px;
+  transform: rotate(45deg);
+}
+
+/* big angled display word near the split (COMMAND-equiv) */
+.command {
+  position: absolute;
+  z-index: 5;
+  left: 42%;
+  bottom: 6%;
+  font-family: var(--font-title);
+  font-size: clamp(40px, 7vw, 104px);
+  line-height: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--white);
+  transform: rotate(-7deg);
+  text-shadow:
+    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000,
+    6px 7px 0 rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.command .sub {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--white);
+  text-shadow: 1px 1px 0 #000;
+  margin-top: 6px;
+  margin-left: 6px;
+}
+
+/* control hints bottom-right */
+.hints {
+  position: absolute;
+  z-index: 7;
+  right: clamp(18px, 4vw, 48px);
+  bottom: 18px;
+  display: flex;
+  gap: 12px;
+}
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--white);
+  text-decoration: none;
+}
+.hint .key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 2px solid var(--white);
+  font-size: 12px;
+  line-height: 1;
+}
+.hint:hover .key {
+  background: var(--white);
+  color: #000;
+}
+
+/* page number bottom-left */
+.pageno {
+  position: absolute;
+  z-index: 7;
+  left: clamp(20px, 5vw, 64px);
+  bottom: 18px;
+  font-family: var(--font-title);
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: #000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pageno .bar {
+  width: 50px;
+  height: 3px;
+  background: #000;
+}
+
+/* ============================================================
+   DETAIL CHROME — depth pass
+   ============================================================ */
+/* 4-point sparkle stars */
+.star {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+  background: var(--white);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  filter: drop-shadow(2px 2px 0 #000);
+}
+.sRed {
+  background: var(--accent);
+}
+.sBlk {
+  background: #0c0c0c;
+  filter: none;
+}
+.s1 {
+  width: 30px;
+  height: 30px;
+  top: 18%;
+  left: 43%;
+}
+.s2 {
+  width: 18px;
+  height: 18px;
+  top: 58%;
+  left: 38%;
+}
+.s3 {
+  width: 44px;
+  height: 44px;
+  bottom: 23%;
+  right: 5%;
+}
+.s4 {
+  width: 16px;
+  height: 16px;
+  top: 34%;
+  right: 27%;
+}
+.s5 {
+  width: 24px;
+  height: 24px;
+  bottom: 34%;
+  left: 7%;
+}
+.s6 {
+  width: 20px;
+  height: 20px;
+  top: 46%;
+  right: 13%;
+}
+
+/* crosshair target */
+.crosshair {
+  position: absolute;
+  z-index: 7;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  pointer-events: none;
+  top: 7%;
+  right: 31%;
+}
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--white);
+}
+.crosshair::before {
+  left: 50%;
+  top: -7px;
+  bottom: -7px;
+  width: 2px;
+  transform: translateX(-50%);
+}
+.crosshair::after {
+  top: 50%;
+  left: -7px;
+  right: -7px;
+  height: 2px;
+  transform: translateY(-50%);
+}
+.crosshair .ring {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
+/* REC indicator */
+.rec {
+  position: absolute;
+  z-index: 7;
+  bottom: 25%;
+  right: 31%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--white);
+}
+.rec .blip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #000;
+}
+
+/* barcode strip */
+.barcode {
+  position: absolute;
+  z-index: 7;
+  bottom: 15%;
+  right: 6%;
+  width: 96px;
+  height: 30px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 9px,
+    #fff 9px 12px, transparent 12px 13px, #fff 13px 16px, transparent 16px 18px
+  );
+  transform: rotate(-8deg);
+}
+.barcode .code {
+  position: absolute;
+  left: 0;
+  bottom: -13px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--white);
+}
+
+/* rotated edge strip on the red side */
+.edgeStrip {
+  position: absolute;
+  z-index: 7;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* CRT scanlines */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.55;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 4px);
+}
+
+/* ============================================================
+   STAGGERED REVEAL + IDLE MOTION
+   base = state terlihat; animation fill `both` menyembunyikan
+   sebelum mulai lalu mengunci di state akhir. Tanpa motion
+   (reduced-motion) semua langsung tampil penuh.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: revealIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
+  }
+  @keyframes revealIn {
+    from {
+      opacity: 0;
+      transform: translateY(34px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* slab + wedge fade in (clip-path-nya statis) */
+  .panelBw {
+    animation: fadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  }
+  .redWedge {
+    animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* menu item: fade saja (rotasi jitter tetap statis, hover utuh) */
+  .menuItem {
+    animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
+  }
+
+  /* bubble: fade masuk + floaty idle. floaty pakai `translate`
+     (independen dari `transform` rotasi statis bubble). */
+  .bubble {
+    animation:
+      fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both,
+      floaty 5s ease-in-out 0s infinite;
+  }
+  .bLove {
+    animation:
+      fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both,
+      floaty 5s ease-in-out 0.9s infinite;
+  }
+  .bOpen {
+    animation:
+      fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both,
+      floaty 5s ease-in-out 1.7s infinite;
+  }
+
+  /* twinkling stars */
+  .star {
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  .s2 {
+    animation-duration: 2.3s;
+    animation-delay: 0.5s;
+  }
+  .s3 {
+    animation-duration: 3.6s;
+    animation-delay: 0.2s;
+  }
+  .s4 {
+    animation-duration: 2.1s;
+    animation-delay: 0.9s;
+  }
+  .s5 {
+    animation-duration: 3.2s;
+    animation-delay: 1.2s;
+  }
+  .s6 {
+    animation-duration: 2.7s;
+    animation-delay: 0.3s;
+  }
+
+  .rec .blip {
+    animation: blink 1.1s steps(1) infinite;
+  }
+  .menuItem.active .lbl::before {
+    animation: glitchx 3s steps(1) infinite;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 0.62;
+    opacity: 0.55;
+  }
+}
+@keyframes blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.18;
+  }
+}
+@keyframes floaty {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes glitchx {
+  0%,
+  88% {
+    transform: translateX(0);
+  }
+  90% {
+    transform: translateX(-3px);
+  }
+  93% {
+    transform: translateX(2px);
+  }
+  96% {
+    transform: translateX(0);
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — stacked mobile composition
+   Black "character" band on top with a jagged bottom tear,
+   red identity + ransom menu below. Landscape-only chrome hidden.
+   ============================================================ */
+@media (max-width: 900px) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+  }
+  .stage {
+    min-height: 100svh;
+  }
+
+  /* black band -> top, jagged bottom edge with white+red rim */
+  .panelBw {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    height: calc(max(270px, 37vh) + 60px);
+    clip-path: polygon(
+      0 0, 100% 0, 100% 84%, 84% 89%, 92% 93%, 68% 97%, 80% 100%, 32% 100%, 20% 96%, 9% 99%, 0 90%
+    );
+    filter: drop-shadow(0 3px 0 var(--white)) drop-shadow(0 9px 0 var(--accent));
+  }
+  .redWedge {
+    display: none;
+  }
+
+  /* hide landscape-only chrome */
+  .edgeStrip,
+  .barcode,
+  .crosshair,
+  .rec,
+  .command,
+  .hints,
+  .bignum,
+  .menutag,
+  .pageno {
+    display: none;
+  }
+  .star.s2,
+  .star.s3,
+  .star.s4,
+  .star.s6 {
+    display: none;
+  }
+  .star.s1 {
+    top: 13%;
+    left: 9%;
+    bottom: auto;
+  }
+  .star.s5 {
+    bottom: 24%;
+    left: auto;
+    right: 10%;
+  }
+
+  /* B&W textures rescoped to the top band */
+  .texZig {
+    top: -6%;
+    right: -14%;
+    width: 60%;
+    height: max(210px, 30vh);
+  }
+  .texStripes {
+    top: 0;
+    right: 0;
+    width: 32%;
+    height: max(270px, 37vh);
+    opacity: 0.7;
+  }
+  .texHalf {
+    display: none;
+  }
+  .bgRed::after {
+    font-size: 50vh;
+    opacity: 0.7;
+  }
+
+  .topbar {
+    padding: 18px 22px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+
+  .bodyGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 22px 40px;
+    align-items: start;
+  }
+
+  /* photo band */
+  .character {
+    order: -1;
+    height: max(270px, 37vh);
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+  }
+  .photoWrap {
+    width: min(46vw, 176px);
+  }
+  .tagCorner {
+    top: 5%;
+    right: 3%;
+  }
+  .bubble.bLook {
+    display: none;
+  }
+  .bubble.bLove {
+    top: 7%;
+    left: 2%;
+    right: auto;
+    bottom: auto;
+    font-size: 14px;
+    transform: rotate(-4deg);
+  }
+  .bubble.bOpen {
+    bottom: 9%;
+    left: auto;
+    right: 1%;
+    top: auto;
+    font-size: 13px;
+    transform: rotate(4deg);
+  }
+
+  /* identity on red */
+  .lead {
+    margin-top: 16px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    margin-bottom: 11px;
+  }
+  .name {
+    font-size: clamp(42px, 13vw, 76px);
+  }
+  .rolebar {
+    margin: 11px 0 4px;
+    font-size: 14px;
+    letter-spacing: 3px;
+  }
+
+  .menu {
+    margin-top: 15px;
+    gap: 5px;
+    align-items: flex-start;
+    padding-left: 20px;
+  }
+  .menuItem {
+    font-size: clamp(29px, 8.6vw, 42px);
+    padding: 5px 8px;
+    min-height: 44px;
+    align-items: center;
+  }
+  /* calmer, overflow-safe rotation (var beats reveal/hover transforms) */
+  .menuItem {
+    transform: rotate(var(--r, 0deg)) !important;
+  }
+  .menuItem:nth-child(1) {
+    --r: -1.5deg;
+  }
+  .menuItem:nth-child(2) {
+    --r: 1deg;
+  }
+  .menuItem:nth-child(3) {
+    --r: -1deg;
+  }
+  .menuItem:nth-child(4) {
+    --r: 1.5deg;
+  }
+  .menuItem:nth-child(5) {
+    --r: -1deg;
+  }
+  .menuItem.active::before {
+    left: -19px;
+    border-left-width: 13px;
+    border-top-width: 8px;
+    border-bottom-width: 8px;
+  }
+
+  .undermenu {
+    margin-top: 16px;
+    gap: 13px 16px;
+    font-size: 11px;
+  }
+}
+
+/* very small phones */
+@media (max-width: 380px) {
+  .topbar {
+    padding: 16px 18px;
+  }
+  .bodyGrid {
+    padding: 0 18px 32px;
+  }
+  .name {
+    font-size: 13.5vw;
+  }
+  .menuItem {
+    font-size: 8.6vw;
+  }
+  .photoWrap {
+    width: min(58vw, 178px);
+  }
+}
+
+/* landscape phones: keep the two-column feel but compress */
+@media (max-width: 900px) and (min-aspect-ratio: 13/10) {
+  .hero {
+    min-height: auto;
+  }
+  .panelBw {
+    top: 0;
+    bottom: 0;
+    left: auto;
+    right: 0;
+    width: 54%;
+    height: 100%;
+    clip-path: polygon(
+      22% 0, 100% 0, 100% 100%, 8% 100%, 16% 82%, 6% 64%, 18% 46%, 7% 28%, 20% 12%, 22% 0
+    );
+    filter: drop-shadow(-2px 0 0 var(--white)) drop-shadow(-7px 1px 0 var(--accent));
+  }
+  .bodyGrid {
+    grid-template-columns: 1fr 0.8fr;
+    padding: 0 26px 28px;
+  }
+  .character {
+    order: 0;
+    height: auto;
+    min-height: 240px;
+  }
+  .photoWrap {
+    width: min(40vw, 180px);
+  }
+  .star.s1,
+  .star.s5 {
+    display: none;
+  }
+  .lead {
+    margin-top: 0;
+  }
+  .name {
+    font-size: clamp(36px, 7vw, 60px);
+  }
+}

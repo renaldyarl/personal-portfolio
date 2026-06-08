@@ -1,26 +1,743 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN TOKENS — P5R brief (merah / hitam / off-white)
+   Semua warna & mekanik skew pakai CSS variable biar konsisten
+   dan gampang diganti dari satu tempat.
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --red: #e60012;
+  --accent: #e60012; /* signature accent — konsisten seluruh situs */
+  --black: #0c0c0c;
+  --ink: #080808;
+  --white: #f5f5f5;
+  --cream: #f4efdf; /* highlight tag menu aktif (ransom-note look) */
+  --muted: #8c8c8c;
+
+  /* mekanik skew khas P5R */
+  --skew: 12deg;
+  --nskew: calc(-1 * var(--skew));
+
+  /* font dipasok oleh next/font (lihat layout.tsx) */
+  --font-title: var(--font-anton), sans-serif;
+  --font-ui: var(--font-oswald), sans-serif;
+  --font-body: var(--font-arsenal), serif;
 }
 
+/* Map token → utility Tailwind (text-accent, bg-black, dst). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
+  --color-red: var(--red);
+  --color-black: var(--black);
+  --color-ink: var(--ink);
+  --color-white: var(--white);
+  --color-cream: var(--cream);
+  --color-muted: var(--muted);
+
+  --font-title: var(--font-title);
+  --font-ui: var(--font-ui);
+  --font-body: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--black);
+  color: var(--white);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Mekanik skew reusable: bungkus pakai .skew, teks di dalam <span> di-counter-skew
+   biar tetap tegak. Dipakai di tombol, bar, nav. */
+.skew {
+  transform: skewX(var(--nskew));
+}
+.skew > span {
+  display: inline-block;
+  transform: skewX(var(--skew));
+}
+
+/* Aksesibilitas: focus ring jelas & keyboard-navigable. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   SCROLL SECTIONS (About / Skills / Projects / Contact)
+   one-page, smooth-scroll. Class global (kebab) supaya hook JS
+   (.r / .in / [data-count]) & snap bisa ditarget langsung —
+   sengaja di luar CSS module yang nama kelasnya di-hash.
+   Di-port dari prototype final Portfolio.html.
+   ============================================================ */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* section-lock (scroll snap) — desktop, viewport tinggi saja */
+@media (min-width: 901px) and (min-height: 640px) {
+  html.snap {
+    scroll-snap-type: y mandatory;
+  }
+  /* Hero = satu-satunya <main>; class .hero di-hash oleh CSS module. */
+  html.snap main,
+  html.snap .section {
+    scroll-snap-align: start;
+  }
+}
+
+.section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(64px, 9vh, 112px) clamp(20px, 5vw, 64px);
+}
+.section .wrap {
+  position: relative;
+  z-index: 4;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+.section.s-cream {
+  background: var(--cream);
+  color: var(--ink);
+}
+.section.s-black {
+  background: var(--black);
+  color: var(--white);
+}
+.section.s-red {
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* faint giant outline word behind each section */
+.ghost {
+  position: absolute;
+  z-index: 0;
+  font-family: var(--font-title);
+  line-height: 0.78;
+  white-space: nowrap;
+  pointer-events: none;
+  color: transparent;
+  text-transform: uppercase;
+  font-size: clamp(140px, 30vh, 300px);
+}
+.s-cream .ghost {
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.06);
+}
+.s-black .ghost {
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.05);
+}
+.s-red .ghost {
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.1);
+}
+.ghost.gl {
+  left: -2%;
+  top: 2%;
+  transform: rotate(-4deg);
+}
+.ghost.gr {
+  right: -4%;
+  bottom: -4%;
+  transform: rotate(4deg);
+}
+
+/* thin red top rule per section */
+.section::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  z-index: 5;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 26px, #000 26px 32px);
+}
+.s-red::before {
+  background: repeating-linear-gradient(90deg, #000 0 26px, var(--white) 26px 32px);
+}
+
+/* ---- section header ---- */
+.shead {
+  margin-bottom: clamp(30px, 5vh, 56px);
+}
+.stag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--accent);
+  color: #000;
+  border: 2px solid #000;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  transform: skewX(var(--nskew));
+  box-shadow: 4px 4px 0 #000;
+  margin-bottom: 18px;
+}
+.s-red .stag {
+  background: #000;
+  color: var(--white);
+  border-color: var(--white);
+  box-shadow: 4px 4px 0 var(--white);
+}
+.stag > * {
+  transform: skewX(var(--skew));
+}
+.stag .n {
+  font-family: var(--font-title);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.stitle {
+  font-family: var(--font-title);
+  font-size: clamp(42px, 6.6vw, 96px);
+  line-height: 0.84;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+  text-wrap: balance;
+  text-shadow: 6px 6px 0 var(--accent);
+}
+.s-red .stitle {
+  text-shadow: 6px 6px 0 #000;
+}
+.stitle .o {
+  color: transparent;
+  -webkit-text-stroke: 2.5px currentColor;
+  text-shadow: none;
+}
+
+/* ===================== ABOUT ===================== */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+.bio p {
+  font-family: var(--font-body);
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.6;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.bio p + p {
+  margin-top: 18px;
+}
+.bio .lead-line {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.25;
+  letter-spacing: 0.3px;
+  margin-bottom: 22px;
+  max-width: 24ch;
+}
+.bio .lead-line b {
+  color: var(--accent);
+}
+.statgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.stat {
+  position: relative;
+  background: var(--black);
+  color: var(--white);
+  border: 2px solid #000;
+  padding: 18px 18px 16px;
+  transform: skewX(var(--nskew));
+  box-shadow: 6px 6px 0 var(--accent);
+}
+.s-black .stat {
+  border-color: var(--white);
+}
+.stat > * {
+  transform: skewX(var(--skew));
+  display: block;
+}
+.stat .big {
+  font-family: var(--font-title);
+  font-size: clamp(34px, 4vw, 50px);
+  line-height: 0.9;
+  color: var(--accent);
+}
+.stat .cap {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 8px;
+  color: var(--white);
+}
+.stat::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 22px 22px 0;
+  border-color: transparent var(--accent) transparent transparent;
+  transform: skewX(var(--skew));
+}
+
+/* ===================== SKILLS ===================== */
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: clamp(22px, 3vw, 40px);
+  margin-bottom: clamp(34px, 5vh, 52px);
+}
+.skillcat h3 {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 5px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chip {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  padding: 7px 13px;
+  transform: skewX(var(--nskew));
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.chip span {
+  display: inline-block;
+  transform: skewX(var(--skew));
+}
+.chip:hover {
+  background: var(--accent);
+  color: #000;
+  border-color: #000;
+}
+.gauges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 40px;
+  max-width: 840px;
+}
+.gauge .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+.gauge .nm {
+  font-family: var(--font-title);
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.gauge .ex {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.gauge .track {
+  height: 14px;
+  border: 2px solid var(--white);
+  background: rgba(255, 255, 255, 0.08);
+  transform: skewX(var(--nskew));
+  overflow: hidden;
+}
+.gauge .fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 10px, #b3000e 10px 14px);
+  width: var(--v, 80%);
+}
+
+/* ===================== PROJECTS ===================== */
+.proj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 2.4vw, 32px);
+}
+.pcard {
+  position: relative;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.18s;
+  display: flex;
+  flex-direction: column;
+}
+.pcard:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 13px 13px 0 #000;
+}
+.pcard .shot {
+  position: relative;
+  height: 190px;
+  border-bottom: 3px solid #000;
+  overflow: hidden;
+  background: #9d9890;
+}
+.pcard .shot .slot {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: grayscale(1) contrast(1.06);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.28) 2px, transparent 2.4px);
+  background-size: 11px 11px;
+}
+.pcard .shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.06);
+}
+.pcard .pnum {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  background: var(--accent);
+  color: #000;
+  font-family: var(--font-title);
+  font-size: 18px;
+  letter-spacing: 1px;
+  padding: 4px 10px 2px;
+  border: 2px solid #000;
+  transform: skewX(var(--nskew));
+}
+.pcard .pnum span {
+  display: inline-block;
+  transform: skewX(var(--skew));
+}
+.pcard .body {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.pcard .ptitle {
+  font-family: var(--font-title);
+  font-size: 26px;
+  line-height: 0.92;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.pcard .pblurb {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 10px;
+  color: #2a2a2a;
+  flex: 1;
+}
+.pcard .ptags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+.pcard .ptag {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: #000;
+  color: var(--cream);
+  padding: 4px 9px;
+}
+.pcard .open {
+  margin-top: 16px;
+  align-self: flex-start;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #000;
+  text-decoration: none;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 2px;
+}
+.pcard .open:hover {
+  color: var(--accent);
+}
+
+/* ===================== CONTACT ===================== */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(30px, 5vw, 70px);
+  align-items: end;
+}
+.c-avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.c-avail .dot {
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px #000;
+}
+.c-mail {
+  display: inline-block;
+  font-family: var(--font-title);
+  font-size: clamp(26px, 3.4vw, 46px);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  text-decoration: none;
+  background: var(--accent);
+  color: #000;
+  border: 3px solid var(--white);
+  padding: 12px 28px 8px;
+  box-shadow: 7px 7px 0 #000;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+.c-mail:hover {
+  background: var(--white);
+}
+.c-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.c-socials a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-family: var(--font-title);
+  font-size: clamp(26px, 3vw, 40px);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--white);
+  text-decoration: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  padding: 12px 4px;
+  transition: color 0.14s, padding 0.16s;
+}
+.c-socials a .ar {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--accent);
+}
+.c-socials a:hover {
+  color: var(--accent);
+  padding-left: 16px;
+}
+.foot {
+  margin-top: clamp(40px, 7vh, 72px);
+  padding-top: 18px;
+  border-top: 2px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ===================== FIXED SCROLL NAV (right rail) ===================== */
+.sidenav {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.sidenav.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sidenav a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: flex-end;
+  text-decoration: none;
+}
+.sidenav .txt {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: #000;
+  color: #fff;
+  border: 1.5px solid #fff;
+  padding: 4px 8px;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.sidenav .dot {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 2px solid #000;
+  transform: rotate(45deg);
+  transition: background 0.18s, scale 0.18s;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.sidenav a:hover .txt,
+.sidenav a.active .txt {
+  opacity: 1;
+  transform: none;
+}
+.sidenav a.active .dot {
+  background: var(--accent);
+  scale: 1.25;
+}
+
+/* ===================== SECTION RESPONSIVE ===================== */
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .skills-grid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .gauges {
+    grid-template-columns: 1fr;
+  }
+  .proj-grid {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    align-items: start;
+  }
+  .sidenav {
+    display: none;
+  }
+  .section {
+    min-height: 0;
+  }
+}
+@media (max-width: 560px) {
+  .statgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stitle {
+    text-shadow: 4px 4px 0 var(--accent);
+  }
+}
+
+/* ============================================================
+   SCROLL REVEAL — base state visible (fails open);
+   `reveal-ready` (ditambah JS) menyembunyikan `.r` sampai masuk view.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  body.reveal-ready .r {
+    transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--rd, 0s);
+    will-change: opacity, transform;
+  }
+  body.reveal-ready .r:not(.in) {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+  body.reveal-ready .pcard.r.in {
+    transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.18s, opacity 0.2s;
+  }
+  body.reveal-ready .gauge .fill {
+    transition: width 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+  }
+  body.reveal-ready .gauge.r:not(.in) .fill {
+    width: 0;
+  }
+}
+/* fail-open: print tetap tampil penuh */
+@media print {
+  body.reveal-ready .r {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  body.reveal-ready .gauge .fill {
+    width: var(--v, 80%) !important;
+  }
+  html.snap {
+    scroll-snap-type: none !important;
+  }
 }
