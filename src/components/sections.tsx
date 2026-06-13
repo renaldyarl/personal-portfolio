@@ -9,6 +9,7 @@ import {
   socials,
   stats,
 } from "@/lib/site";
+import { GithubCalendar } from "@/components/github-calendar";
 
 // Helper custom-property --rd (delay reveal) lewat style.
 const rd = (delay: string) => ({ "--rd": delay }) as CSSProperties;
@@ -68,6 +69,9 @@ export function Sections() {
                 </div>
               ))}
             </div>
+          </div>
+          <div className="r gh-cal-wrap" style={rd(".28s")}>
+            <GithubCalendar username={site.github} />
           </div>
         </div>
       </section>
@@ -148,9 +152,28 @@ export function Sections() {
                       </span>
                     ))}
                   </div>
-                  <a className="open" href={p.href}>
-                    Open Case &#8599;
-                  </a>
+                  <div className="plinks">
+                    {p.href !== "#" && (
+                      <a className="open" href={p.href} target="_blank" rel="noopener noreferrer">
+                        Live Demo &#8599;
+                      </a>
+                    )}
+                    {p.repoFront && (
+                      <a className="repo" href={p.repoFront} target="_blank" rel="noopener noreferrer">
+                        Frontend &#8599;
+                      </a>
+                    )}
+                    {p.repoBack && (
+                      <a className="repo" href={p.repoBack} target="_blank" rel="noopener noreferrer">
+                        Backend &#8599;
+                      </a>
+                    )}
+                    {p.href === "#" && !p.repoFront && !p.repoBack && (
+                      <span className="open" style={{ opacity: 0.35, cursor: "default" }}>
+                        Coming Soon
+                      </span>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}
