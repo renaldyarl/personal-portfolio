@@ -103,7 +103,7 @@ export const projects: Project[] = [
       "Real-time monitoring dashboard for sensor-embedded mannequin skins inside armored military vehicles — built to measure and visualize soldier safety data from an IoT layer.",
     tags: ["React", "NestJS", "PostgreSQL", "Docker"],
     href: "https://ss.stas-rg.com/",
-    image: "/projects/smartskin.png",
+    image: "/Projects/smartskin.png",
   },
   {
     num: "02",
@@ -112,7 +112,7 @@ export const projects: Project[] = [
       "Water quality monitoring platform for aquaculture & lake toxicity — tracks pH, DO, temperature, and 5 other parameters in real-time via MQTT sensors with automated risk classification.",
     tags: ["Laravel", "Alpine.js", "MySQL", "MQTT", "Docker"],
     href: "https://dev-aquaculture.stas-rg.com/",
-    image: "/projects/Toksik.png",
+    image: "/Projects/toksik.png",
   },
   {
     num: "03",
