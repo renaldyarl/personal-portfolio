@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import Image from "next/image";
 import {
   bio,
   gauges,
@@ -139,8 +140,17 @@ export function Sections() {
                   <span className="pnum">
                     <span>{p.num}</span>
                   </span>
-                  {/* Frame shot — ganti dengan <Image .../> saat asset siap. */}
-                  <div className="slot">Project Shot</div>
+                  {p.image ? (
+                    <Image
+                      src={p.image}
+                      alt={p.title}
+                      fill
+                      sizes="(max-width: 900px) 460px, 33vw"
+                      style={{ objectFit: "cover", filter: "grayscale(0.3) contrast(1.05)" }}
+                    />
+                  ) : (
+                    <div className="slot">Project Shot</div>
+                  )}
                 </div>
                 <div className="body">
                   <h3 className="ptitle">{p.title}</h3>
@@ -155,7 +165,7 @@ export function Sections() {
                   <div className="plinks">
                     {p.href !== "#" && (
                       <a className="open" href={p.href} target="_blank" rel="noopener noreferrer">
-                        Live Demo &#8599;
+                        Live Page &#8599;
                       </a>
                     )}
                     {p.repoFront && (

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { navLinks, site, socials } from "@/lib/site";
 import styles from "./hero.module.css";
 
@@ -126,9 +127,14 @@ export function Hero() {
           <div className={`${styles.character} ${styles.reveal}`} style={d(".44s")}>
             <div className={styles.photoWrap}>
               <div className={styles.photoBurst} />
-              {/* Frame foto — ganti isi dengan <Image .../> saat foto sudah ada. */}
               <div className={styles.imageSlot}>
-                <span className={styles.imageSlotCap}>Drop your photo</span>
+                <Image
+                  src="/avatar.png"
+                  alt={site.name}
+                  fill
+                  style={{ objectFit: "cover", filter: "grayscale(1) contrast(1.08)" }}
+                  priority
+                />
               </div>
               <div className={styles.tagCorner}>
                 <div className={styles.t1}>PLAYER 01</div>

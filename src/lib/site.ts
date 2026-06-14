@@ -16,7 +16,7 @@ export const site = {
   // Dipakai untuk metadataBase & URL absolut (OG image, sitemap).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com",
   locale: "en_US",
-  email: "hello@renaldy.dev",
+  email: "renaldy200904@gmail.com",
   github: "renaldyarl",
 } as const;
 
@@ -90,6 +90,7 @@ export type Project = {
   blurb: string;
   tags: string[];
   href: string;
+  image?: string;
   repoFront?: string;
   repoBack?: string;
 };
@@ -102,8 +103,7 @@ export const projects: Project[] = [
       "Real-time monitoring dashboard for sensor-embedded mannequin skins inside armored military vehicles — built to measure and visualize soldier safety data from an IoT layer.",
     tags: ["React", "NestJS", "PostgreSQL", "Docker"],
     href: "https://ss.stas-rg.com/",
-    repoFront: "https://github.com/renaldyarl/SmartSkin-Frontend",
-    repoBack: "https://github.com/renaldyarl/SmartSkin-Backend",
+    image: "/projects/smartskin.png",
   },
   {
     num: "02",
@@ -111,8 +111,8 @@ export const projects: Project[] = [
     blurb:
       "Water quality monitoring platform for aquaculture & lake toxicity — tracks pH, DO, temperature, and 5 other parameters in real-time via MQTT sensors with automated risk classification.",
     tags: ["Laravel", "Alpine.js", "MySQL", "MQTT", "Docker"],
-    href: "#",
-    repoFront: "https://github.com/CoE-STAS-RG/aquaculture-dan-toksisitas-danau-mod",
+    href: "https://dev-aquaculture.stas-rg.com/",
+    image: "/projects/Toksik.png",
   },
   {
     num: "03",
