@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Oswald, Arsenal } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { site } from "@/lib/site";
 
@@ -61,7 +62,10 @@ export default function RootLayout({
       lang="en"
       className={`${anton.variable} ${oswald.variable} ${arsenal.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
