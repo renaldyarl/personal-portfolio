@@ -129,7 +129,7 @@ export function Hero() {
               <div className={styles.photoBurst} />
               <div className={styles.imageSlot}>
                 <Image
-                  src="/avatar.png"
+                  src="/Avatar.jpg"
                   alt={site.name}
                   fill
                   style={{ objectFit: "cover", filter: "grayscale(1) contrast(1.08)" }}
