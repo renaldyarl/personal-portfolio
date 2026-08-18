@@ -36,7 +36,7 @@ export type SocialLink = { href: string; label: string };
 // Dipakai di hero (GitHub/LinkedIn) & section Contact (semuanya).
 export const socials: SocialLink[] = [
   { href: "https://github.com/renaldyarl", label: "GitHub" },
-  { href: "https://www.linkedin.com/in/renaldy-ariel-santoso", label: "LinkedIn" },
+  { href: "https://www.linkedin.com/in/renaldy-ariel-santoso-468690235", label: "LinkedIn" },
   { href: "https://x.com/friday_jumat", label: "Twitter / X" },
   { href: "https://instagram.com/renaldyarl_", label: "Instagram" },
 ];
