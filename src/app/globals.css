@@ -644,7 +644,7 @@ html {
 }
 .pcard .shot {
   position: relative;
-  height: 190px;
+  aspect-ratio: 2 / 1;
   border-bottom: 3px solid #000;
   overflow: hidden;
   background: #9d9890;

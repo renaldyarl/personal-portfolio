@@ -116,18 +116,11 @@ export const projects: Project[] = [
   },
   {
     num: "03",
-    title: "Orbit Commerce",
+    title: "Pojok Capy",
     blurb:
-      "Headless e-commerce platform with a sub-second checkout, custom CMS, and Stripe-powered payments.",
-    tags: ["Next.js", "Stripe", "Postgres"],
-    href: "#",
-  },
-  {
-    num: "04",
-    title: "Pulse Chat",
-    blurb:
-      "End-to-end encrypted messaging with presence, typing indicators, and offline-first sync.",
-    tags: ["Node", "Socket.io", "Redis"],
-    href: "#",
+      "Landing page for a communal-terrace café near Unpar, Bandung — menu highlights, opening hours, facilities, and directions so students and groups can find their spot fast.",
+    tags: ["Next.js", "Tailwind CSS", "Cloudflare"],
+    href: "https://pojokcapy.com/",
+    image: "/Projects/pojokcapy.png",
   },
 ];
